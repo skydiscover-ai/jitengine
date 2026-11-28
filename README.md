@@ -21,7 +21,7 @@ LLM serving, synthesized for your Mac
 </div>
 
 JITEngine is a collection of LLM serving engines that [SkyDiscover](https://skydiscover-ai.github.io/) builds on the
-fly for specific AI models and hardware (Apple silicon Macs in this case). The seven engines featured here decode up to
+fly for specific AI models and hardware (Apple silicon Macs in this case). The eight engines featured here decode up to
 2.72 times faster than the best alternative server tested on the exact same Mac.
 
 <p align="center">
@@ -36,7 +36,7 @@ fly for specific AI models and hardware (Apple silicon Macs in this case). The s
 
 ## Quick start
 
-Install the build for your Mac's chip and memory (the one that measured faster on our two Macs) with its model,
+Install the build for your Mac's chip and memory (the one that measured faster on the Macs we ran) with its model,
 then serve it, or run a coding agent on it:
 
 ```bash
@@ -81,14 +81,15 @@ Each engine's README has the steps to install it by hand, with Python 3.14.
 |:--|:--|:--|:--|
 | [**Qwen3.6‑35B‑A3B**](engines/qwen3.6-35b-a3b-m2) 3‑bit | 24&nbsp;GB&nbsp;M2 | Its own exact 3-bit GPU kernels | **1.36×** vs llama.cpp + MTP |
 | [**Qwen3.6‑35B‑A3B**](engines/qwen3.6-35b-a3b-m4pro) 4‑bit | 48&nbsp;GB&nbsp;M4&nbsp;Pro | Speculative decoding, exact by default | **1.10×** vs oMLX, 8 agents |
+| [**Qwen3.6‑35B‑A3B**](engines/qwen3.6-35b-a3b-m5) 3‑bit | 16&nbsp;GB&nbsp;M5 | Bigger expert pool, eviction sized to it | **2.48×** vs llama.cpp, 1 slot |
 | [**Qwen3.8‑Flash‑Next**](engines/qwen3.8-flash-next-m4pro) | 48&nbsp;GB&nbsp;M4&nbsp;Pro | Hot experts in memory, lossless MTP | **2.72×** vs slotstream |
 | [**Qwen3.8‑Flash‑Next**](engines/qwen3.8-flash-next-m2) | 24&nbsp;GB&nbsp;M2 | Evicts the experts needed last | **1.62×** vs slotstream |
 | [**Flint**](engines/flint-m4pro) int4 | 48&nbsp;GB&nbsp;M4&nbsp;Pro | One KV read for all heads | **1.22×** vs rec, 252K context |
 | [**Flint**](engines/flint-m2) int4 | 24&nbsp;GB&nbsp;M2 | SSD streaming, GPU clock held high | **2.1×** vs llama.cpp, raw decode at 1K |
 | [**Qwen3‑1.7B**](engines/qwen3-1.7b-m4pro) 4‑bit | 24&nbsp;GB&nbsp;M4&nbsp;Pro | An exact matrix multiply for 16 rows | **1.5×** vs mlx-lm, 16 requests at once |
 
-Speedups are for one user unless the row says otherwise. We ran both builds of Qwen3.6, Flash-Next and Flint on both
-Macs; [`engines/`](engines) says how the two builds differ and which one `install.sh` picks for each chip and memory
+Speedups are for one user unless the row says otherwise. We ran the M2 and M4 Pro builds of Qwen3.6, Flash-Next and
+Flint on both Macs, and the M5 build on a 16 GB M5; [`engines/`](engines) says how a model's builds differ and which one `install.sh` picks for each chip and memory
 size.
 
 ## Use it with a coding agent

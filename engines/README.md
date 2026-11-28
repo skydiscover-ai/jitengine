@@ -8,15 +8,17 @@ the engine is fast, the install steps and how to measure it. Flint's two builds 
 |:--|:--|:--|:--|
 | [qwen3.6-35b-a3b-m2](qwen3.6-35b-a3b-m2) | 24 GB M2 | 24 GB; less with offload, slower | 8 by default (`--max-slots`) |
 | [qwen3.6-35b-a3b-m4pro](qwen3.6-35b-a3b-m4pro) | 48 GB M4 Pro | 32 GB, with a budget of memory less 6 GiB below 40 GB and the GPU wired limit raised | 8 by default (`--max-slots`) |
+| [qwen3.6-35b-a3b-m5](qwen3.6-35b-a3b-m5) | 16 GB M5 | 16 GB; experts stream from the SSD | 8 by default (`--max-slots`) |
 | [qwen3.8-flash-next-m4pro](qwen3.8-flash-next-m4pro) | 48 GB M4 Pro | 24 GB, and 290 GB free on the SSD (220 GB without the optional pack16 file) | 8 by default (`--max-slots`) |
 | [qwen3.8-flash-next-m2](qwen3.8-flash-next-m2) | 24 GB M2 | 24 GB, and 220 GB free on the SSD | 8 by default (`--max-slots`) |
 | [flint-m4pro](flint-m4pro) | 48 GB M4 Pro | the whole model: a GPU wired limit of 24.1 GiB (4K context) to 31.02 GiB (262K context); with less memory, experts stream from the SSD, slower (offload mode tested on a 24 GB M2) | 1; up to 8 more wait (`--max-queued`) |
 | [flint-m2](flint-m2) | 24 GB M2 | 24 GB; below the whole model, experts stream from the SSD | 1; up to 8 more wait (`--max-queued`) |
 | [qwen3-1.7b-m4pro](qwen3-1.7b-m4pro) (alpha) | 24 GB M4 Pro | 24 GB; MLX peaked at 9.0 to 12.7 GiB in its long-prompt and Claude Code tests | 16, as many as fit 32,768 padded tokens (`--max-inflight-tokens`); the rest wait |
 
-We ran every Qwen3.6, Flash-Next and Flint build on both of our Macs; [`install.sh`](../install.sh) picks one by memory and
+We ran every Qwen3.6, Flash-Next and Flint build but the M5 one on both of our Macs, and the M5 build on a 16 GB M5; [`install.sh`](../install.sh) picks one by memory and
 chip from those runs, by the rows of [`builds.tsv`](builds.tsv).
-It gives a Mac the M4 Pro build of Qwen3.6 from 32 GB of memory and of Flint from 40 GB, the M2 builds below, and
+It gives a Mac the M4 Pro build of Qwen3.6 from 32 GB of memory and of Flint from 40 GB, the M2 builds below (Qwen3.6's
+M5 build on a 16 GB M5), and
 Flash-Next's M2 build on a base M1 or M2 and its M4 Pro build on other chips. Qwen3-1.7B has one build, tuned for 16
 requests at once on a 24 GB M4 Pro, which it gives any Mac with 24 GB or more. That build pins MLX 0.32.4 and an
 mlx-lm commit, where the others pin MLX 0.32.2, so `install.sh` installs each build in a Python environment of its own.
@@ -29,7 +31,7 @@ default budgets, and Qwen3-1.7B's caps:
 
 | Engine | Default budget |
 |:--|:--|
-| Qwen3.6 | 18 GiB; 34 GiB for the M4 Pro build with 40 GB or more |
+| Qwen3.6 | 18 GiB; 34 GiB for the M4 Pro build with 40 GB or more; 8 GiB for the M5 build at 16 GiB of memory or less |
 | Flash-Next | 16.8 GiB on the M2, 62% of memory on the M4 Pro |
 | Qwen3-1.7B | no budget option: a prompt cache of 6 GiB (`--prompt-cache-gib`) and 2 GiB of freed buffers MLX may keep (`--mlx-cache-gib`) |
 | Flint | the whole model if the GPU holds it, else the GPU's wired limit, at most memory less 6 GiB (18 GiB on a 24 GB Mac once the limit is raised, see the Flint M2 README) |
@@ -38,15 +40,28 @@ On a smaller budget, an engine streams experts from the SSD (Qwen3.6 from an exp
 builds). Decode slows; in our tests the output stayed the same. A budget too small for the model is refused at
 startup.
 
-## What differs between a model's two builds
+## What differs between a model's builds
 
-Each model's second build started from its first and was tuned on the other Mac.
+Each model's second build started from its first and was tuned on the other Mac; Qwen3.6's third, for the M5, started
+from the M2 build.
 
 Qwen3.6 guesses ahead on the M4 Pro and not on the M2. Multi-token prediction (MTP) has the model's draft head guess
 the next token and the next pass check it. On the M2, checking one guess costs 65 to 73% of a step, so the M2 build
 leaves MTP off; on the M4 Pro it costs about 21%, and the build commits about 1.85 tokens per pass. For exact decode
 attention, the M2 build has a custom one-pass kernel up to MLX's switch to two passes and stock MLX beyond it; the M4
 Pro build copies MLX's one- and two-pass kernels line for line, so it keeps stock's arithmetic at every length.
+
+Qwen3.6's M5 build runs in 8 GiB on a 16 GB M5, so it streams most experts from the SSD, where the M2 build keeps
+the whole model in memory at 18 GiB. On the M5, the M2 build's eight-request step spent 59% of its time reading
+missing experts with the GPU idle, at close to the SSD's rate, so the M5 build reads less and reads while the GPU
+works. Its `16gb-m5` profile cuts the scratch, host and safety allowances to what the server was measured to use,
+which raises the expert pool from 2,471 to 3,285 of the 10,240 experts, and at that pool its eviction rule decays use
+counts every 4 steps instead of every 64. In batched decode it predicts the next layer's experts from the current
+layer's input and reads up to 13 of them ahead, and it runs the experts already in memory before reading the rest.
+One request at a time takes neither path. On the M5, stock MLX runs its prefill multiplies on the GPU's neural
+accelerators, which sum in another order, so the M5 build computes prefill experts with stock's per-pair multiply
+there, and its greedy-512 hash stays the M2 build's. On a Mac with more than 16 GiB its defaults are the
+M2 build's, with prefetch off.
 
 Flash-Next streams most of its 112 GB from the SSD on both Macs, and the M2's smaller budget and slower SSD change
 three choices. On the M4 Pro, MTP is on at 40 GB, with one guessed token checked per pass in one-token arithmetic; on

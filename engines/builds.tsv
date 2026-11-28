@@ -7,6 +7,7 @@
 # Why each row, from the budget sweep of 2026-11-03 on our 24 GB M2 and 48 GB M4 Pro:
 # - Qwen3.6: the M4 Pro build (4-bit) from 32 GB, where its model stays in memory (from a 26 GiB budget), the M2 build
 #   (3-bit) below. Its agent setting refuses the 2 GiB budget an 8 GB Mac leaves it, and ran from 10 GiB (16 GB).
+#   The M5 build (3-bit) on a 16 GB base M5, the one Mac it was measured on.
 # - Flash-Next: the M2 build on a base M1 or M2 (faster on our M2), the M4 Pro build on other chips (faster on our M4
 #   Pro at every budget). Below 24 GB, neither runs.
 # - Flint: the M4 Pro build in memory, from 40 GB; below, the M2 build, which streams faster when memory is short and
@@ -17,6 +18,8 @@
 #
 # model      min_gb  chips   engine
 qwen3.6      32      *       qwen3.6-35b-a3b-m4pro
+qwen3.6      24      *       qwen3.6-35b-a3b-m2
+qwen3.6      16      M5      qwen3.6-35b-a3b-m5
 qwen3.6      16      *       qwen3.6-35b-a3b-m2
 flash-next   24      M1,M2   qwen3.8-flash-next-m2
 flash-next   24      *       qwen3.8-flash-next-m4pro

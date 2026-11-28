@@ -61,7 +61,7 @@ else
 fi
 
 # The build: the first row of engines/builds.tsv for this model whose memory and chip match this Mac (the table says
-# why each row is there, from what our two Macs measured). A model with no matching row needs more memory.
+# why each row is there, from what was measured). A model with no matching row needs more memory.
 ENGINE=""; MIN_G=""; KNOWN=""
 while read -r m min_gb chips engine _; do
   case "$m" in ''|'#'*) continue ;; esac
@@ -107,6 +107,14 @@ case "$MODEL:$MAC" in
     if [ "$G" -lt 24 ] || [ "$G" -ge 26 ]; then
       NEED_GIB=$((G - 6)); [ "$NEED_GIB" -le 34 ] || NEED_GIB=34; BUDGET_ARGS="--memory-budget-gib $NEED_GIB"
     fi ;;
+  qwen3.6:m5)
+    ENGINE=qwen3.6-35b-a3b-m5
+    REPO_ID=andrevp/Qwen3.6-35B-A3B-3bit-MLX; REV=794408c4b69a90c9a7b96d3fce6949cccf08df85; DIR=Qwen3.6-35B-A3B-3bit
+    ARGS="--max-context 32768 --prefix-cache-mib 1024 --build-expert-pack"; RESIDENT_GIB=22
+    # The agent setting and budget of the M2 build: memory less 6 GiB, 10 GiB on a 16 GB Mac, where the plan holds 2,334
+    # experts and prefetch is on. With less memory available the launcher passes less: prefetch is off at 9 GiB, and at 8
+    # the plan holds 774 experts. Planned, not timed: the benchmark ran at 8 GiB and 8K context.
+    NEED_GIB=$((G - 6)); BUDGET_ARGS="--memory-budget-gib $NEED_GIB" ;;
   qwen3.6:m4pro)
     ENGINE=qwen3.6-35b-a3b-m4pro
     REPO_ID=mlx-community/Qwen3.6-35B-A3B-4bit; REV=38740b847e4cb78f352aba30aa41c76e08e6eb46; DIR=Qwen3.6-35B-A3B-4bit

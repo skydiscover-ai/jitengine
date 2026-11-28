@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "memory_budget_bytes": 8589934592,
+  "system_reserve_bytes": 6442450944,
+  "mode": "offload",
+  "memory_policy": "static",
+  "max_slots": 8,
+  "max_queued_requests": 16,
+  "max_context_tokens": 8192,
+  "prefill_chunk_tokens": 256,
+  "prefix_cache_bytes": 134217728,
+  "allocator_cache_bytes": 134217728,
+  "scratch_bytes": 402653184,
+  "host_bytes": 671088640,
+  "safety_bytes": 221249536,
+  "host": "127.0.0.1",
+  "port": 8080,
+  "tuning": {
+    "prefetch_cap": 13,
+    "prefetch_horizon": 32,
+    "prefetch_policy": "pubreq"
+  }
+}
