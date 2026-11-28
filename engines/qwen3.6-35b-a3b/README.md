@@ -1,7 +1,8 @@
 # Qwen3.6-35B-A3B, shared
 
-What the two Qwen3.6 builds share: [`qwen3.6-35b-a3b-m2`](../qwen3.6-35b-a3b-m2) and
-[`qwen3.6-35b-a3b-m4pro`](../qwen3.6-35b-a3b-m4pro). Each build depends on it, and [`install.sh`](../../install.sh)
+What the Qwen3.6 builds share: [`qwen3.6-35b-a3b-m2`](../qwen3.6-35b-a3b-m2),
+[`qwen3.6-35b-a3b-m4pro`](../qwen3.6-35b-a3b-m4pro) and [`qwen3.6-35b-a3b-m5`](../qwen3.6-35b-a3b-m5), which keeps its
+own expert pool and scheduling loop. Each build depends on it, and [`install.sh`](../../install.sh)
 installs it beside the build.
 
 | Module | What it does |

@@ -5,51 +5,14 @@
 # differ in a file from then on, take it off its group in that commit.
 # `python engines/check_copies.py --new` lists shared files that are not here yet.
 
-[flint flint-m2 flint-m4pro qwen qwen3-1.7b-m4pro qwen3.6-35b-a3b qwen3.6-35b-a3b-m2 qwen3.6-35b-a3b-m4pro qwen3.8-flash-next qwen3.8-flash-next-m2 qwen3.8-flash-next-m4pro]
-LICENSE
-
-[qwen3.6-35b-a3b-m2 qwen3.6-35b-a3b-m4pro qwen3.8-flash-next-m2 qwen3.8-flash-next-m4pro]
-benchmarks/benchmark.py
-benchmarks/workload.json
-tests/unit/engine/test_engine_state.py
-tests/unit/test_logs.py
-
-[qwen3-1.7b-m4pro qwen3.6-35b-a3b-m2 qwen3.6-35b-a3b-m4pro qwen3.8-flash-next-m2 qwen3.8-flash-next-m4pro]
-src/<pkg>/__main__.py
-
 [qwen3.6-35b-a3b qwen3.8-flash-next-m2]
 src/<pkg>/engine/io_struct.py
 
 [qwen3.6-35b-a3b-m2 qwen3.6-35b-a3b-m4pro]
-tests/metal/engine/test_served_name.py
-src/<pkg>/checkpoint/pack_paths.py
-tests/unit/test_build_names.py
-tests/unit/test_model_id.py
-tests/unit/checkpoint/test_pack_names.py
-benchmarks/accuracy_prompts.json
-src/<pkg>/__init__.py
-src/<pkg>/envs.py
 src/<pkg>/kernels/qmm_prefill.py
-src/<pkg>/kernels/rms_norm_prescale.py
-src/<pkg>/model/weight.py
 src/<pkg>/moe/offload.py
 src/<pkg>/scheduler/score.py
-tests/e2e/conftest.py
-tests/metal/engine/test_engine_fusion.py
-tests/metal/engine/test_engine_layer_major.py
-tests/metal/engine/test_engine_speculative.py
-tests/metal/kernels/test_expert_solo.py
-tests/metal/server/test_api_server.py
-tests/unit/checkpoint/test_inventory.py
-tests/unit/kernels/test_constants.py
-tests/unit/kernels/test_gdn_recurrence.py
-tests/unit/kernels/test_router_topk.py
-tests/unit/kvcache/test_kv_cache.py
 tests/unit/moe/test_offload_cache.py
-tests/unit/scheduler/test_admission.py
-tests/unit/server/test_host_origin.py
-tests/unit/server/test_openai_compat.py
-tests/unit/test_linear.py
 
 [qwen3.8-flash-next-m2 qwen3.8-flash-next-m4pro]
 tests/unit/engine/test_served_name.py
@@ -84,4 +47,90 @@ src/<pkg>/cli.py
 tests/conftest.py
 
 [flint flint-m2 flint-m4pro]
+src/<pkg>/__main__.py
+
+[flint flint-m2 flint-m4pro qwen qwen3-1.7b-m4pro qwen3.6-35b-a3b qwen3.6-35b-a3b-m2 qwen3.6-35b-a3b-m4pro qwen3.6-35b-a3b-m5 qwen3.8-flash-next qwen3.8-flash-next-m2 qwen3.8-flash-next-m4pro]
+LICENSE
+
+[qwen3.6-35b-a3b-m2 qwen3.6-35b-a3b-m5]
+benchmarks/accuracy.py
+src/<pkg>/kernels/expert_qmv_prescaled.py
+src/<pkg>/kernels/expert_rows.py
+src/<pkg>/kernels/expert_solo.py
+src/<pkg>/kernels/gdn_recurrence.py
+src/<pkg>/kernels/qmv_mrow.py
+src/<pkg>/kernels/qmv_prescaled.py
+src/<pkg>/kernels/radix_argsort.py
+src/<pkg>/kernels/router_topk.py
+src/<pkg>/kernels/sdpa_decode.py
+src/<pkg>/kvcache/kv_cache.py
+src/<pkg>/kvcache/prefix_cache.py
+src/<pkg>/kvcache/state.py
+src/<pkg>/linear.py
+src/<pkg>/memory/control.py
+src/<pkg>/model/attention.py
+src/<pkg>/model/gdn.py
+src/<pkg>/pinned.py
+src/<pkg>/profiles/24gb-adaptive.json
+src/<pkg>/profiles/24gb-static.json
+src/<pkg>/sampler.py
+src/<pkg>/scheduler/admission.py
+tests/e2e/test_gate.py
+tests/metal/engine/test_engine_admission.py
+tests/metal/engine/test_engine_consistency.py
+tests/metal/engine/test_engine_group_prefill.py
+tests/metal/kernels/test_expert_qmv_prescaled.py
+tests/metal/kernels/test_gather_qmm_prefill.py
+tests/metal/kernels/test_gdn_recurrence.py
+tests/metal/kernels/test_qmm_prefill.py
+tests/metal/kernels/test_qmv_prescaled.py
+tests/metal/kernels/test_radix_argsort.py
+tests/metal/kernels/test_router_topk.py
+tests/metal/kernels/test_sdpa_decode.py
+tests/metal/kernels/test_selfcheck.py
+tests/metal/memory/test_resize.py
+tests/metal/test_sampler.py
+tests/unit/engine/test_args.py
+tests/unit/kernels/test_expert_solo.py
+tests/unit/kernels/test_sdpa_decode.py
+tests/unit/kvcache/test_prefix_cache.py
+tests/unit/memory/test_budget.py
+tests/unit/memory/test_resize.py
+tests/unit/scheduler/test_prefill_agent_turns.py
+tests/unit/test_envs.py
+
+[qwen3.6-35b-a3b-m2 qwen3.6-35b-a3b-m4pro qwen3.6-35b-a3b-m5]
+benchmarks/accuracy_prompts.json
+src/<pkg>/__init__.py
+src/<pkg>/checkpoint/pack_paths.py
+src/<pkg>/envs.py
+src/<pkg>/kernels/rms_norm_prescale.py
+src/<pkg>/model/weight.py
+tests/e2e/conftest.py
+tests/metal/engine/test_engine_fusion.py
+tests/metal/engine/test_engine_layer_major.py
+tests/metal/engine/test_engine_speculative.py
+tests/metal/engine/test_served_name.py
+tests/metal/kernels/test_expert_solo.py
+tests/metal/server/test_api_server.py
+tests/unit/checkpoint/test_inventory.py
+tests/unit/checkpoint/test_pack_names.py
+tests/unit/kernels/test_constants.py
+tests/unit/kernels/test_gdn_recurrence.py
+tests/unit/kernels/test_router_topk.py
+tests/unit/kvcache/test_kv_cache.py
+tests/unit/scheduler/test_admission.py
+tests/unit/server/test_host_origin.py
+tests/unit/server/test_openai_compat.py
+tests/unit/test_build_names.py
+tests/unit/test_linear.py
+tests/unit/test_model_id.py
+
+[qwen3.6-35b-a3b-m2 qwen3.6-35b-a3b-m4pro qwen3.6-35b-a3b-m5 qwen3.8-flash-next-m2 qwen3.8-flash-next-m4pro]
+benchmarks/benchmark.py
+benchmarks/workload.json
+tests/unit/engine/test_engine_state.py
+tests/unit/test_logs.py
+
+[qwen3-1.7b-m4pro qwen3.6-35b-a3b-m2 qwen3.6-35b-a3b-m4pro qwen3.6-35b-a3b-m5 qwen3.8-flash-next-m2 qwen3.8-flash-next-m4pro]
 src/<pkg>/__main__.py

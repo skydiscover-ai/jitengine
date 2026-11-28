@@ -80,11 +80,15 @@ def dry_run(tmp_path: Path, model: str, mem: int, chip: str) -> subprocess.Compl
 def rule_before_the_table(model: str, mem: int, chip: str) -> str | None:
     """install.sh's case statement before engines/builds.tsv, plus the two refusals the table adds or keeps: Qwen3.6
     below 16 GB (its engine refuses an 8 GB Mac's budget) and Flash-Next below 24 GB; and Qwen3-1.7B's one build, from
-    24 GB, which came after the table."""
+    24 GB, which came after the table; and Qwen3.6's M5 build, on an M5 with under 24 GB."""
     if model == "qwen3-1.7b":
         return None if mem < 24 else "qwen3-1.7b-m4pro"
     if model == "qwen3.6":
-        return None if mem < 16 else "qwen3.6-35b-a3b-" + ("m4pro" if mem >= 32 else "m2")
+        if mem < 16:
+            return None
+        if mem >= 32:
+            return "qwen3.6-35b-a3b-m4pro"
+        return "qwen3.6-35b-a3b-" + ("m5" if chip == "M5" and mem < 24 else "m2")
     if model == "flash-next":
         return (
             None
@@ -358,6 +362,7 @@ def test_the_installers_pinned_checkpoints_are_the_ones_the_engines_pin():
     assert set(found) == {
         "flint:*",
         "qwen3.6:m2",
+        "qwen3.6:m5",
         "qwen3.6:m4pro",
         "qwen3.6:m4pro:mtp",
         "flash-next:*",
@@ -366,15 +371,17 @@ def test_the_installers_pinned_checkpoints_are_the_ones_the_engines_pin():
     flint = load_pinned("engines/flint/src/jitengine_flint/pinned.py")
     m2 = load_pinned("engines/qwen3.6-35b-a3b-m2/src/jitengine_qwen3_6_35b_a3b_m2/pinned.py")
     m4 = load_pinned("engines/qwen3.6-35b-a3b-m4pro/src/jitengine_qwen3_6_35b_a3b_m4pro/pinned.py")
+    m5 = load_pinned("engines/qwen3.6-35b-a3b-m5/src/jitengine_qwen3_6_35b_a3b_m5/pinned.py")
     flash = load_pinned("engines/qwen3.8-flash-next/src/jitengine_qwen3_8_flash_next/pinned.py")
     small = load_pinned("engines/qwen3-1.7b-m4pro/src/jitengine_qwen3_1_7b_m4pro/provenance.py")
     assert found["flint:*"][:2] == (flint.CHECKPOINT, flint.REVISION)
     assert found["qwen3.6:m2"][:2] == (m2.CHECKPOINT, m2.REVISION)
+    assert found["qwen3.6:m5"][:2] == (m5.CHECKPOINT, m5.REVISION)
     assert found["qwen3.6:m4pro"][:2] == (m4.CHECKPOINT, m4.REVISION)
     assert found["qwen3.6:m4pro:mtp"][:2] == (m4.MTP_CHECKPOINT, m4.MTP_REVISION)
     assert found["flash-next:*"][:2] == (flash.CHECKPOINT, flash.REVISION)
     assert found["qwen3-1.7b:*"][:2] == (small.MODEL_REPO, small.MODEL_REVISION)
-    for module in (flint, m2, m4, flash):
+    for module in (flint, m2, m5, m4, flash):
         assert module.PINNED[module.CHECKPOINT] == module.REVISION
     assert m4.PINNED == {m4.CHECKPOINT: m4.REVISION, m4.MTP_CHECKPOINT: m4.MTP_REVISION}
 
@@ -487,6 +494,7 @@ def shared_packages(engine: str) -> list[str]:
         ("flint-m2", ["runtime", "engines/flint"]),
         ("flint-m4pro", ["runtime", "engines/flint"]),
         ("qwen3.6-35b-a3b-m2", ["runtime", "engines/qwen", "engines/qwen3.6-35b-a3b"]),
+        ("qwen3.6-35b-a3b-m5", ["runtime", "engines/qwen", "engines/qwen3.6-35b-a3b"]),
         ("qwen3.6-35b-a3b-m4pro", ["runtime", "engines/qwen", "engines/qwen3.6-35b-a3b"]),
         ("qwen3.8-flash-next-m2", ["runtime", "engines/qwen", "engines/qwen3.8-flash-next"]),
         ("qwen3.8-flash-next-m4pro", ["runtime", "engines/qwen", "engines/qwen3.8-flash-next"]),
