@@ -183,8 +183,15 @@ any that differs.
 |:--|:--|:--|:--|--:|
 | M2 Mac (`applegpu_g14g`), the measured Mac | 24 GB | `24gb-static`, resident | `44e24c591fc59187`, all kernel checks passed | 44.9 tok/s |
 | M2 Mac | 24 GB | offload, 18 GiB and 12 GiB | `44e24c591fc59187`, all kernel checks passed | 15.8 and 7.7 tok/s |
+| M5 MacBook Air (`applegpu_g17g`) | 24 GB | `24gb-static`, resident | `a8cecb6ca3e3a044`, 3 of 3 repeats | 59.4 tok/s |
+| M5 MacBook Air | 24 GB | offload, 18 GiB and 12 GiB | `44e24c591fc59187`, 3 of 3 at each budget | 38.2 and 16.6 tok/s |
 | M1 Pro (`applegpu_g13s`) | 32 GB | `24gb-static`, resident | `44e24c591fc59187`, 3 of 3 repeats | 47.6 tok/s |
 | M1 Pro | 32 GB | offload, 8 GiB, an earlier build | `c2f1bffd3e568617`, differs from resident (offload then used other kernels) | 5.99 tok/s |
+
+On the 24 GB M5, both modes fell back to stock MLX for `seg_prefill` and all four dense prefill shapes.
+The resident run failed the end-to-end test's hash and kernel checks. The M5 rates are medians of three
+greedy-512 runs. At 18 GiB the offload pool held all 10,240 experts and had no misses after startup.
+At 12 GiB it held 5,592 and read missing experts from the internal SSD.
 
 On 2026-11-03 we reran it from the release tree on the 24 GB M2: its unit and Metal tests passed (543 passed, 7
 skipped), and the end-to-end test gave `44e24c591fc59187` on 3 of 3 repeats at 45.7 tok/s.
